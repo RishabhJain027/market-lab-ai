@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from app.api.deps import get_service
 from app.core.clock import Clock
+from app.data.schemas import sanitize_for_json
 from app.service import MarketLabService
 
 
@@ -63,7 +64,7 @@ def get_candles(
         raise HTTPException(status_code=404, detail=f"No candles found for {exchange}:{symbol} ({interval})")
     sub = df.tail(limit).copy()
     sub["timestamp"] = sub["timestamp"].astype(str)
-    records = sub.where(sub.notna(), None).to_dict(orient="records")
+    records = sanitize_for_json(sub.to_dict(orient="records"))
     last = records[-1]
     return {
         "as_of": last["timestamp"],

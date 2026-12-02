@@ -888,6 +888,45 @@ class MarketLabService:
         from app.agents.coordinator import TradingAgentsCoordinator
         return TradingAgentsCoordinator(self).run_for_symbol(symbol, exchange)
 
+    def run_automation_cycle(self) -> dict[str, Any]:
+        """
+        Execute one full automated monitoring cycle:
+        1. Ensure universe quotes & features are loaded.
+        2. Scan all 6 strategies + RiskGate.
+        3. Monitor open paper positions for Stop-Loss / Target / 15:15 IST MIS square-off.
+        4. Record system event and return summary.
+        """
+        if not self.storage.list_latest_quotes():
+            self.bootstrap_sync()
+        quotes = {q.symbol: q for q in self.storage.list_latest_quotes()}
+        signals = self.scan_signals(allow_research_historical=True)
+
+        now_ist = self.clock.now_ist()
+        session = self.calendar.get_session_info(self.clock.now_utc())
+        force_mis = bool(
+            session.intraday_square_off_ist is not None
+            and session.is_trading_day
+            and now_ist >= session.intraday_square_off_ist
+        )
+        exits = self.paper_broker.check_exits_and_square_off(quotes, force_mis_square_off=force_mis)
+        summary = {
+            "as_of_ist": Clock.format_ist(self.clock.now_utc()),
+            "signals_evaluated": len(signals),
+            "buy_setups": sum(1 for s in signals if s.status == SignalState.BUY_SETUP),
+            "sell_setups": sum(1 for s in signals if s.status == SignalState.SELL_SETUP),
+            "blocked_signals": sum(1 for s in signals if s.status == SignalState.NO_TRADE),
+            "exits_triggered": len(exits),
+            "force_mis_square_off": force_mis,
+        }
+        self.storage.log_system_event(
+            "automation",
+            "INFO",
+            "automation_cycle_complete",
+            f"Cycle complete: {summary['buy_setups']} BUY, {summary['exits_triggered']} exits",
+            summary,
+        )
+        return summary
+
     def get_data_health(self) -> dict[str, Any]:
         quotes = self.storage.list_latest_quotes()
         stale = [q.symbol for q in quotes if q.is_stale]

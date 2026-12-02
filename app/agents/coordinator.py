@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
+import pandas as pd
 
 from app.core.clock import Clock
-from app.data.schemas import SignalCandidate, SignalState
+from app.data.schemas import SignalCandidate, SignalState, sanitize_for_json
 from app.features.order_blocks import compute_smc_analysis
 
 
@@ -49,9 +50,9 @@ class TradingAgentsCoordinator:
         screener_rows = self.svc.run_screener()
         rank_idx = next((i + 1 for i, r in enumerate(screener_rows) if r["symbol"] == sym), None)
         last_d = daily_df.iloc[-1] if not daily_df.empty else None
-        st_dir = int(last_d["supertrend_dir"]) if last_d is not None and "supertrend_dir" in last_d else 0
-        rsi_val = round(float(last_d["rsi_14"]), 1) if last_d is not None and "rsi_14" in last_d else None
-        rel_vol = round(float(last_d["rel_volume"]), 2) if last_d is not None and "rel_volume" in last_d else None
+        st_dir = int(last_d["supertrend_dir"]) if (last_d is not None and pd.notna(last_d.get("supertrend_dir"))) else 0
+        rsi_val = round(float(last_d["rsi_14"]), 1) if (last_d is not None and pd.notna(last_d.get("rsi_14"))) else None
+        rel_vol = round(float(last_d["rel_volume"]), 2) if (last_d is not None and pd.notna(last_d.get("rel_volume"))) else None
         scanner_summary = (
             f"Screener Rank #{rank_idx}/{len(screener_rows)} | Supertrend={'BULL' if st_dir > 0 else 'BEAR'} | "
             f"RSI(14)={rsi_val} | RelVol={rel_vol}x"
@@ -267,7 +268,7 @@ class TradingAgentsCoordinator:
             )
         )
 
-        return {
+        return sanitize_for_json({
             "symbol": sym,
             "exchange": ex,
             "as_of_ist": Clock.format_ist(self.svc.clock.now_utc()),
@@ -275,4 +276,4 @@ class TradingAgentsCoordinator:
             "recommended_action": action_label,
             "guidance": guidance,
             "steps": [s.__dict__ for s in steps],
-        }
+        })

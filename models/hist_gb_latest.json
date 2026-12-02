@@ -1,7 +1,7 @@
 {
-  "run_id": "hist_gb_a72c4e56",
+  "run_id": "hist_gb_08424246",
   "model_name": "hist_gb",
-  "model_version": "1.0.0.2c4e56",
+  "model_version": "1.0.0.424246",
   "feature_version": "1.0.0",
   "train_start": "2026-06-04 03:45:00+00:00",
   "train_end": "2026-09-08 03:45:00+00:00",
@@ -40,8 +40,8 @@
   "params": {
     "calibration": "platt"
   },
-  "artifact_hash": "7c0162f51be75a78",
+  "artifact_hash": "a6269ef3d584c886",
   "artifact_path": "C:\\Users\\Asus\\OneDrive\\Desktop\\trader\\models\\hist_gb_latest.joblib",
   "calibration_status": "VALIDATED",
-  "created_at": "2026-12-02T10:28:51.707345+00:00"
+  "created_at": "2026-12-02T10:40:44.001045+00:00"
 }

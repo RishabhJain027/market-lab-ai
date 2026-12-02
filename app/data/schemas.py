@@ -3,8 +3,28 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
+import math
 from typing import Any
 from pydantic import BaseModel, Field, field_validator
+
+
+def sanitize_for_json(obj: Any) -> Any:
+    """Recursively convert NaN/Inf and numpy/pandas scalars into strict JSON-compliant Python primitives."""
+    if obj is None:
+        return None
+    if isinstance(obj, float):
+        return None if (math.isnan(obj) or math.isinf(obj)) else obj
+    if isinstance(obj, (int, str, bool)):
+        return obj
+    if isinstance(obj, dict):
+        return {str(k): sanitize_for_json(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple, set)):
+        return [sanitize_for_json(v) for v in obj]
+    if hasattr(obj, "item") and callable(obj.item):
+        return sanitize_for_json(obj.item())
+    if isinstance(obj, (datetime, date)):
+        return obj.isoformat()
+    return obj
 
 
 class FeedMode(str, Enum):

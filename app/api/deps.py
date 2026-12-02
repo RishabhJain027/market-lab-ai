@@ -5,5 +5,12 @@ from app.service import MarketLabService
 
 
 @lru_cache(maxsize=1)
-def get_service() -> MarketLabService:
+def _cached_service() -> MarketLabService:
     return MarketLabService()
+
+
+def get_service() -> MarketLabService:
+    svc = _cached_service()
+    if not svc.storage.list_latest_quotes():
+        svc.bootstrap_sync()
+    return svc

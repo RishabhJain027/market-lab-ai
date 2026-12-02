@@ -67,12 +67,15 @@ function populateSymbolSelects(filterText = "") {
 function switchTab(tabName) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
-  if (tabName === "terminal") loadTerminal();
-  if (tabName === "screener") applyScreenerFilters();
-  if (tabName === "signals") loadSignals();
-  if (tabName === "agents") loadAgents();
-  if (tabName === "portfolio") loadPortfolio();
-  if (tabName === "health") loadHealthAndNews();
+  const wrap = (fn) => fn().catch(err => {
+    document.getElementById("provenanceBanner").innerText = `Error in ${tabName}: ${err.message}`;
+  });
+  if (tabName === "terminal") wrap(loadTerminal);
+  if (tabName === "screener") wrap(applyScreenerFilters);
+  if (tabName === "signals") wrap(loadSignals);
+  if (tabName === "agents") wrap(loadAgents);
+  if (tabName === "portfolio") wrap(loadPortfolio);
+  if (tabName === "health") wrap(loadHealthAndNews);
 }
 
 async function plotCandlestickSmc(divId, symbol, interval = "1d", opts = {}, height = 580) {
@@ -354,6 +357,10 @@ async function loadTerminal() {
   const iv = document.getElementById("termInterval").value;
   document.getElementById("termTitle").innerText = `Stock Terminal & Order-Blocks — ${sym}`;
 
+  if (!state.recommendations.length) {
+    const recsRes = await api("/api/v1/recommendations");
+    state.recommendations = recsRes.recommendations || [];
+  }
   const rec = state.recommendations.find(r => r.symbol === sym);
   if (rec) {
     document.getElementById("termRecBanner").innerHTML =
@@ -425,20 +432,27 @@ async function loadSignals() {
 
 async function loadAgents() {
   const sym = state.selectedSymbol;
-  document.getElementById("agentVerdict").innerText = `Running 7-Agent Trading Desk for ${sym}...`;
-  const res = await api(`/api/v1/agents/analyze/${encodeURIComponent(sym)}`, { method: "POST" });
-  document.getElementById("agentVerdict").innerHTML = `${pill(res.recommended_action)} <strong>${res.guidance}</strong>`;
-  document.getElementById("agentStepsGrid").innerHTML = (res.steps || []).map(st => `
-    <div class="card">
-      <div class="toolbar-row">
-        <strong>${st.agent_name}</strong>
-        <span class="pill pill-${st.status === "OK" ? "ok" : "NO_TRADE"}">${st.status}</span>
+  const verdictEl = document.getElementById("agentVerdict");
+  const stepsEl = document.getElementById("agentStepsGrid");
+  verdictEl.innerText = `Running 7-Agent Trading Desk for ${sym}...`;
+  stepsEl.innerHTML = "";
+  try {
+    const res = await api(`/api/v1/agents/analyze/${encodeURIComponent(sym)}`, { method: "POST" });
+    verdictEl.innerHTML = `${pill(res.recommended_action)} <strong>${res.guidance}</strong>`;
+    stepsEl.innerHTML = (res.steps || []).map(st => `
+      <div class="card">
+        <div class="toolbar-row">
+          <strong>${st.agent_name}</strong>
+          <span class="pill pill-${st.status === "OK" ? "ok" : "NO_TRADE"}">${st.status}</span>
+        </div>
+        <p class="muted">${st.role}</p>
+        <p style="font-size:12px;">${st.summary}</p>
+        <pre class="code-box">${JSON.stringify(st.data, null, 2)}</pre>
       </div>
-      <p class="muted">${st.role}</p>
-      <p style="font-size:12px;">${st.summary}</p>
-      <pre class="code-box">${JSON.stringify(st.data, null, 2)}</pre>
-    </div>
-  `).join("");
+    `).join("");
+  } catch (err) {
+    verdictEl.innerHTML = `${pill("NO_TRADE")} <strong>Agent Error for ${sym}:</strong> ${err.message}`;
+  }
 }
 
 async function runBacktest() {
@@ -589,10 +603,39 @@ async function init() {
     await loadPortfolio();
   });
 
-  document.getElementById("btnRefreshYahoo").addEventListener("click", async () => {
-    document.getElementById("provenanceBanner").innerText = "Fetching live Yahoo Finance India (.NS) quotes (UNOFFICIAL)...";
-    await api("/api/v1/market/refresh-live", { method: "POST" });
+  document.getElementById("btnRunAutomation").addEventListener("click", async () => {
+    const res = await api("/api/v1/system/run-automation", { method: "POST" });
+    document.getElementById("provenanceBanner").innerHTML =
+      `<strong>AUTOMATION COMPLETE (${res.as_of_ist}):</strong> Evaluated ${res.signals_evaluated} signals · ${res.buy_setups} BUY_SETUP · ${res.exits_triggered} exits triggered.`;
     await loadOverview();
+  });
+
+  let autoTimer = null;
+  document.getElementById("chkAutoRefresh").addEventListener("change", e => {
+    if (e.target.checked) {
+      autoTimer = setInterval(async () => {
+        try {
+          await api("/api/v1/system/run-automation", { method: "POST" });
+          await loadOverview();
+        } catch (_) {}
+      }, 30000);
+    } else if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  });
+
+  document.getElementById("btnRefreshYahoo").addEventListener("click", async () => {
+    try {
+      document.getElementById("provenanceBanner").innerText = "Fetching live Yahoo Finance India (.NS) quotes (UNOFFICIAL)...";
+      const res = await api("/api/v1/market/refresh-live", { method: "POST" });
+      await loadOverview();
+      if (res.errors && res.errors.length) {
+        document.getElementById("provenanceBanner").innerHTML += ` | <span class="neg">Yahoo warnings: ${res.errors.length}</span>`;
+      }
+    } catch (err) {
+      document.getElementById("provenanceBanner").innerText = `Live Yahoo fetch error: ${err.message}`;
+    }
   });
 
   document.getElementById("btnBootstrap").addEventListener("click", async () => {

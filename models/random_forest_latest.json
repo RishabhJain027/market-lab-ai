@@ -1,7 +1,7 @@
 {
-  "run_id": "random_forest_a6ad8545",
+  "run_id": "random_forest_057fb19f",
   "model_name": "random_forest",
-  "model_version": "1.0.0.ad8545",
+  "model_version": "1.0.0.7fb19f",
   "feature_version": "1.0.0",
   "train_start": "2026-06-04 03:45:00+00:00",
   "train_end": "2026-09-08 03:45:00+00:00",
@@ -47,8 +47,8 @@
   "params": {
     "calibration": "platt"
   },
-  "artifact_hash": "3938887af0b8e221",
+  "artifact_hash": "202b41241bb88590",
   "artifact_path": "C:\\Users\\Asus\\OneDrive\\Desktop\\trader\\models\\random_forest_latest.joblib",
   "calibration_status": "VALIDATED",
-  "created_at": "2026-12-02T10:28:46.390600+00:00"
+  "created_at": "2026-12-02T10:40:38.692533+00:00"
 }

@@ -104,6 +104,14 @@ def test_fastapi_end_to_end(tmp_path):
         assert c.status_code == 200
         assert c.json()["count"] == 100
 
+        c_nifty = client.get("/api/v1/market/candles/NSE/NIFTY%2050?interval=1d&limit=140")
+        assert c_nifty.status_code == 200
+        assert c_nifty.json()["count"] > 0
+
+        c_5m = client.get("/api/v1/market/candles/NSE/RELIANCE?interval=5m&limit=140")
+        assert c_5m.status_code == 200
+        assert c_5m.json()["count"] > 0
+
         # 4. Screener & Signals scan
         scr = client.get("/api/v1/screener?strategy=momentum")
         assert scr.status_code == 200
@@ -157,6 +165,14 @@ def test_fastapi_end_to_end(tmp_path):
         ag = client.post("/api/v1/agents/analyze/RELIANCE")
         assert ag.status_code == 200
         assert len(ag.json()["steps"]) == 7
+
+        ag_mm = client.post("/api/v1/agents/analyze/M%26M")
+        assert ag_mm.status_code == 200
+        assert len(ag_mm.json()["steps"]) == 7
+
+        auto_res = client.post("/api/v1/system/run-automation")
+        assert auto_res.status_code == 200
+        assert auto_res.json()["signals_evaluated"] > 0
 
         # 7. Data Health
         dh = client.get("/api/v1/system/data-health")

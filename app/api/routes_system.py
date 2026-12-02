@@ -37,3 +37,8 @@ async def bootstrap_data(svc: MarketLabService = Depends(get_service)):
 @router.get("/system/alerts")
 def get_alerts(limit: int = 50):
     return {"alerts": alert_bus.list_recent(limit=limit)}
+
+
+@router.post("/system/run-automation")
+def run_automation(svc: MarketLabService = Depends(get_service)):
+    return svc.run_automation_cycle()
