@@ -1,0 +1,16 @@
+.git/
+.pytest_cache/
+__pycache__/
+*.pyc
+.env
+upstream_refs/
+tests/
+docs/
+scripts/
+app/dashboard/
+data/raw/
+data/processed/
+data/paper/
+models/*.joblib
+models/*.pkl
+MARKET_LAB_AI_PROJECT_SPEC.md
