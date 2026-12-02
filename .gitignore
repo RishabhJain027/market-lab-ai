@@ -1,0 +1,32 @@
+# Secrets & local env
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Market data & runtime artifacts
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/paper/*
+!data/paper/.gitkeep
+models/*.joblib
+models/*.pkl
+models/*.onnx
+logs/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+upstream_refs/
+

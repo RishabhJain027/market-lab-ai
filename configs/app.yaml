@@ -1,0 +1,37 @@
+app:
+  name: "Market Lab AI"
+  version: "0.1.0"
+  environment: "development"
+  host: "127.0.0.1"
+  port: 8000
+  timezone: "Asia/Kolkata"
+  live_trading_enabled: false
+  paper_mode_only: true
+  default_universe_limit: 50
+
+data:
+  sqlite_db_path: "data/processed/market_lab.db"
+  parquet_dir: "data/processed/parquet"
+  raw_dir: "data/raw"
+  reference_dir: "data/reference"
+  paper_dir: "data/paper"
+  stale_threshold_seconds_intraday: 90
+  stale_threshold_seconds_daily: 86400
+  min_average_traded_value_inr: 50000000.0  # 5 Crore INR
+
+strategies:
+  enabled:
+    - "trend_pullback_v1"
+    - "opening_range_breakout_v1"
+    - "vwap_reclaim_v1"
+    - "relative_strength_momentum_v1"
+    - "mean_reversion_v1"
+    - "order_block_smc_v1"
+  scorecard_weights:
+    trend_alignment: 0.20
+    momentum: 0.15
+    relative_volume: 0.15
+    relative_strength: 0.15
+    volatility_suitability: 0.10
+    setup_quality: 0.15
+    event_news_risk: 0.10

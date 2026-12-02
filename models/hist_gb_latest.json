@@ -1,0 +1,47 @@
+{
+  "run_id": "hist_gb_a72c4e56",
+  "model_name": "hist_gb",
+  "model_version": "1.0.0.2c4e56",
+  "feature_version": "1.0.0",
+  "train_start": "2026-06-04 03:45:00+00:00",
+  "train_end": "2026-09-08 03:45:00+00:00",
+  "validation_end": "2026-10-27 03:45:00+00:00",
+  "test_end": "2026-11-16 03:45:00+00:00",
+  "dataset_version": "v1.0.0_114ts",
+  "metrics": {
+    "pr_auc": 0.3558,
+    "roc_auc": 0.4908,
+    "precision": 0.1111,
+    "recall": 0.027,
+    "f1": 0.0435,
+    "brier_before": 0.2683,
+    "brier_after": 0.2421,
+    "calibration_bins": [
+      {
+        "bin_low": 0.2,
+        "bin_high": 0.4,
+        "count": 37,
+        "mean_predicted": 0.3475,
+        "empirical_rate": 0.3243
+      },
+      {
+        "bin_low": 0.4,
+        "bin_high": 0.6,
+        "count": 63,
+        "mean_predicted": 0.4603,
+        "empirical_rate": 0.3968
+      }
+    ],
+    "positive_rate_test": 0.37,
+    "n_train": 1360,
+    "n_val": 440,
+    "n_test": 100
+  },
+  "params": {
+    "calibration": "platt"
+  },
+  "artifact_hash": "7c0162f51be75a78",
+  "artifact_path": "C:\\Users\\Asus\\OneDrive\\Desktop\\trader\\models\\hist_gb_latest.joblib",
+  "calibration_status": "VALIDATED",
+  "created_at": "2026-12-02T10:28:51.707345+00:00"
+}

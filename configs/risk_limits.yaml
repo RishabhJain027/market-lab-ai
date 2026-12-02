@@ -1,0 +1,17 @@
+risk_limits:
+  initial_capital_inr: 500000.0
+  risk_per_trade_fraction: 0.005          # 0.5% of virtual equity
+  mean_reversion_risk_fraction: 0.0025    # 0.25% separate bucket
+  max_total_open_risk_fraction: 0.02      # 2.0% total open planned risk
+  max_daily_loss_fraction: 0.015          # 1.5% daily loss lock
+  max_open_positions: 5
+  max_single_stock_allocation: 0.15       # 15% max position value
+  max_sector_allocation: 0.35             # 35% max sector concentration
+  max_liquidity_participation: 0.01       # 1% of 20-day avg daily volume
+  allow_averaging_down: false
+  allow_martingale: false
+  allow_short_equity_cnc: false
+  block_on_stale_data: true
+  block_on_market_closed_intraday: true
+  block_on_high_impact_event: true
+  kill_switch_active: false

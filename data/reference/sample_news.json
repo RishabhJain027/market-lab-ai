@@ -1,0 +1,58 @@
+[
+  {
+    "news_id": "NSE_ANN_20261201_01",
+    "symbol": "LT",
+    "headline": "Larsen & Toubro secures significant power transmission EPC order in Western India",
+    "publisher": "NSE Corporate Announcements (Sample)",
+    "url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements",
+    "published_at": "2026-12-01T16:15:00+05:30",
+    "retrieved_at": "2026-12-01T16:16:00+05:30",
+    "event_type": "order_win",
+    "is_official_filing": true,
+    "is_rumor": false,
+    "high_impact": false,
+    "summary": "Official filing states EPC contract award in transmission & distribution segment; execution timeline 24 months."
+  },
+  {
+    "news_id": "NSE_ANN_20261201_02",
+    "symbol": "SUNPHARMA",
+    "headline": "Sun Pharma receives USFDA observation update for Halol facility; remediation underway",
+    "publisher": "NSE Corporate Announcements (Sample)",
+    "url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements",
+    "published_at": "2026-12-01T18:40:00+05:30",
+    "retrieved_at": "2026-12-01T18:41:00+05:30",
+    "event_type": "regulatory_action",
+    "is_official_filing": true,
+    "is_rumor": false,
+    "high_impact": true,
+    "summary": "Company disclosed regulatory communication; high-impact event flag set until market digests announcement."
+  },
+  {
+    "news_id": "NEWS_RSS_20261202_03",
+    "symbol": "TCS",
+    "headline": "TCS expands European banking cloud modernization partnership",
+    "publisher": "Financial News RSS (Sample)",
+    "url": "https://news.google.com/",
+    "published_at": "2026-12-02T08:30:00+05:30",
+    "retrieved_at": "2026-12-02T08:32:00+05:30",
+    "event_type": "order_win",
+    "is_official_filing": false,
+    "is_rumor": false,
+    "high_impact": false,
+    "summary": "Syndicated press summary; verify contract value in exchange filings."
+  },
+  {
+    "news_id": "RUMOR_20261202_04",
+    "symbol": "TATASTEEL",
+    "headline": "Unverified market chatter regarding European subsidiary restructuring",
+    "publisher": "Social / Unverified Feed (Sample)",
+    "url": "",
+    "published_at": "2026-12-02T09:05:00+05:30",
+    "retrieved_at": "2026-12-02T09:06:00+05:30",
+    "event_type": "merger",
+    "is_official_filing": false,
+    "is_rumor": true,
+    "high_impact": false,
+    "summary": "Marked as unverified rumor; excluded from official filing evidence."
+  }
+]

@@ -1,0 +1,22 @@
+exchange: "NSE"
+timezone: "Asia/Kolkata"
+sessions:
+  pre_open:
+    start: "09:00"
+    end: "09:08"
+  pre_open_matching:
+    start: "09:08"
+    end: "09:15"
+  regular:
+    start: "09:15"
+    end: "15:30"
+  closing:
+    start: "15:30"
+    end: "16:00"
+
+intraday_rules:
+  opening_range_minutes: 15
+  no_new_intraday_entries_after: "14:45"
+  mandatory_intraday_square_off: "15:15"
+
+holidays_file: "data/reference/nse_holidays_2025_2026.json"

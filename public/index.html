@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Lab AI — Indian Equity, Order-Block & Multi-Agent Terminal</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">📊</span>
+      <div>
+        <h1>Market Lab AI</h1>
+        <p class="subtitle">NSE/BSE Research · Order-Block SMC · 7-Agent Desk · Paper Trading</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnRefreshYahoo" class="btn btn-accent">⚡ Fetch Live Yahoo Quotes (UNOFFICIAL)</button>
+      <button id="btnBootstrap" class="btn btn-secondary">🔄 Refresh Replay Data</button>
+      <span id="modeBadge" class="pill pill-info">PAPER_ONLY</span>
+    </div>
+  </header>
+
+  <div id="provenanceBanner" class="provenance-banner">
+    Loading market provenance and freshness status...
+  </div>
+
+  <section class="search-bar-wrap">
+    <div class="search-controls">
+      <input id="globalSearchInput" type="text" placeholder="🔍 Search NSE/BSE stock by symbol, name, sector, or BSE code (e.g. RELIANCE, TCS, BANKING, 500325)..." />
+      <select id="globalSymbolSelect"></select>
+      <button id="btnOpenTerminal" class="btn btn-primary">📈 Open Chart & Order-Blocks</button>
+      <button id="btnRunAgentsQuick" class="btn btn-accent">🤖 Run 7 AI Agents</button>
+    </div>
+  </section>
+
+  <nav class="tabs" id="mainTabs">
+    <button class="tab active" data-tab="overview">1. Overview</button>
+    <button class="tab" data-tab="screener">2. Screener & Filters</button>
+    <button class="tab" data-tab="terminal">3. Stock Terminal & Order-Blocks</button>
+    <button class="tab" data-tab="signals">4. AI Signals (Buy/Sell/Hold)</button>
+    <button class="tab" data-tab="agents">5. 7-Agent Desk</button>
+    <button class="tab" data-tab="backtest">6. Strategy Lab & Backtest</button>
+    <button class="tab" data-tab="portfolio">7. Paper Portfolio</button>
+    <button class="tab" data-tab="health">8. News, Model & Health</button>
+  </nav>
+
+  <main class="container">
+    <!-- 1. OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div id="indicesGrid" class="kpi-grid"></div>
+      <div id="breadthGrid" class="kpi-grid"></div>
+      <div class="two-col">
+        <div class="card"><div id="overviewNiftyChart" class="chart-box"></div></div>
+        <div class="card"><div id="overviewSectorChart" class="chart-box"></div></div>
+      </div>
+      <div class="two-col">
+        <div class="card"><div id="overviewMoversChart" class="chart-box"></div></div>
+        <div class="card"><div id="overviewScatterChart" class="chart-box"></div></div>
+      </div>
+      <div class="card">
+        <h3>Actionable Buy / Sell / Hold / Watch Universe Summary</h3>
+        <div class="table-wrap"><table id="overviewRecTable"></table></div>
+      </div>
+    </section>
+
+    <!-- 2. SCREENER & FILTERS -->
+    <section id="tab-screener" class="tab-panel">
+      <div class="card filter-panel">
+        <h3>Multi-Factor Screener & Filter Engine</h3>
+        <div class="filter-grid">
+          <label>Sector <select id="fltSector"><option value="ALL">ALL</option></select></label>
+          <label>Action
+            <select id="fltAction">
+              <option value="ALL">ALL</option>
+              <option value="BUY_SETUP">BUY_SETUP</option>
+              <option value="SELL_SETUP">SELL_SETUP</option>
+              <option value="HOLD">HOLD</option>
+              <option value="WATCH">WATCH</option>
+              <option value="EXIT">EXIT</option>
+              <option value="NO_TRADE">NO_TRADE</option>
+            </select>
+          </label>
+          <label>SMC Bias
+            <select id="fltSmc">
+              <option value="ALL">ALL</option>
+              <option value="BULLISH">BULLISH</option>
+              <option value="BEARISH">BEARISH</option>
+              <option value="NEUTRAL">NEUTRAL</option>
+            </select>
+          </label>
+          <label>Supertrend
+            <select id="fltSupertrend">
+              <option value="ALL">ALL</option>
+              <option value="BULL">BULL</option>
+              <option value="BEAR">BEAR</option>
+            </select>
+          </label>
+          <label>Min RSI(14) <input id="fltMinRsi" type="number" value="0" min="0" max="100" /></label>
+          <label>Max RSI(14) <input id="fltMaxRsi" type="number" value="100" min="0" max="100" /></label>
+          <label>Min Rel Volume <input id="fltMinVol" type="number" value="0" step="0.1" min="0" /></label>
+          <label class="checkbox-lbl"><input id="fltAbove50" type="checkbox" /> Above 50 EMA</label>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card"><div id="screenerScatterChart" class="chart-box"></div></div>
+        <div class="card"><div id="screenerMiniChart" class="chart-box"></div></div>
+      </div>
+      <div class="card">
+        <p id="screenerCount" class="muted"></p>
+        <div class="table-wrap"><table id="screenerTable"></table></div>
+      </div>
+    </section>
+
+    <!-- 3. STOCK TERMINAL & ORDER-BLOCKS -->
+    <section id="tab-terminal" class="tab-panel">
+      <div class="card terminal-toolbar">
+        <div class="toolbar-row">
+          <h2 id="termTitle">Stock Terminal</h2>
+          <div class="toolbar-controls">
+            <select id="termInterval">
+              <option value="1d">Daily (1D)</option>
+              <option value="5m">Intraday (5m)</option>
+            </select>
+            <label class="checkbox-lbl"><input id="chkOB" type="checkbox" checked /> Order Blocks & FVGs</label>
+            <label class="checkbox-lbl"><input id="chkEMA" type="checkbox" checked /> EMA 20/50/200</label>
+            <label class="checkbox-lbl"><input id="chkST" type="checkbox" checked /> Supertrend</label>
+            <label class="checkbox-lbl"><input id="chkVWAP" type="checkbox" checked /> VWAP</label>
+          </div>
+        </div>
+        <div id="termRecBanner" class="rec-banner"></div>
+      </div>
+      <div class="card"><div id="termMainChart" class="chart-box-lg"></div></div>
+      <div class="three-col">
+        <div class="card" id="termSmcPanel"></div>
+        <div class="card" id="termOrderBlocksPanel"></div>
+        <div class="card" id="termPaperTicketPanel">
+          <h3>Paper Order Ticket (Risk-Gated)</h3>
+          <div class="form-grid">
+            <label>Side <select id="ordSide"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></label>
+            <label>Product <select id="ordProd"><option value="CNC">CNC (Delivery)</option><option value="MIS">MIS (Intraday)</option></select></label>
+            <label>Quantity <input id="ordQty" type="number" value="10" min="1" /></label>
+            <label>Stop Loss ₹ <input id="ordStop" type="number" step="0.05" /></label>
+            <label>Target ₹ <input id="ordTarget" type="number" step="0.05" /></label>
+          </div>
+          <button id="btnPlacePaperOrder" class="btn btn-primary" style="margin-top:10px;width:100%;">Submit Paper Order</button>
+          <div id="ordResult" class="muted" style="margin-top:8px;"></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card" id="termFundamentalsPanel"></div>
+        <div class="card">
+          <h3>News, Filings & Grounded Research Assistant</h3>
+          <div id="termNewsPanel"></div>
+          <div class="search-controls" style="margin-top:10px;">
+            <input id="assistantQuestion" type="text" value="Why did the latest signal trigger or get blocked, and what do fundamentals show?" />
+            <button id="btnAskAssistant" class="btn btn-secondary">Ask</button>
+          </div>
+          <div id="assistantAnswer" class="info-box" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. AI SIGNALS -->
+    <section id="tab-signals" class="tab-panel">
+      <div class="card toolbar-row">
+        <div>
+          <h3>Explainable Signal & Risk Cards</h3>
+          <p class="muted">Scorecard is a ranking heuristic — NOT a probability of profit.</p>
+        </div>
+        <div class="toolbar-controls">
+          <select id="sigFilterState">
+            <option value="ALL">All States</option>
+            <option value="BUY_SETUP">BUY_SETUP</option>
+            <option value="SELL_SETUP">SELL_SETUP</option>
+            <option value="WATCH">WATCH</option>
+            <option value="NO_TRADE">NO_TRADE</option>
+          </select>
+          <button id="btnScanSignals" class="btn btn-primary">🔄 Scan All 6 Strategies</button>
+        </div>
+      </div>
+      <div id="signalsGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- 5. 7-AGENT DESK -->
+    <section id="tab-agents" class="tab-panel">
+      <div class="card toolbar-row">
+        <div>
+          <h3>7-Agent Trading Desk Workflow</h3>
+          <p class="muted">Scanner → Order-Block SMC → Context → Trade Planner → Risk Gate → Replay → Execution Monitor</p>
+        </div>
+        <button id="btnRunAgents" class="btn btn-accent">🚀 Run 7 Agents for Selected Stock</button>
+      </div>
+      <div id="agentVerdict" class="rec-banner"></div>
+      <div id="agentStepsGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- 6. STRATEGY LAB -->
+    <section id="tab-backtest" class="tab-panel">
+      <div class="card toolbar-row">
+        <div class="toolbar-controls">
+          <label>Symbol <select id="btSymbol"></select></label>
+          <label>Strategy
+            <select id="btStrategy">
+              <option value="order_block_smc_v1">Order-Block SMC (order_block_smc_v1)</option>
+              <option value="trend_pullback_v1">Trend Pullback (trend_pullback_v1)</option>
+              <option value="relative_strength_momentum_v1">RS Momentum (relative_strength_momentum_v1)</option>
+              <option value="mean_reversion_v1">Mean Reversion (mean_reversion_v1)</option>
+              <option value="opening_range_breakout_v1">Opening Range 5m (opening_range_breakout_v1)</option>
+              <option value="vwap_reclaim_v1">VWAP Reclaim 5m (vwap_reclaim_v1)</option>
+            </select>
+          </label>
+          <label>Slippage (bps) <input id="btSlippage" type="number" value="5" min="0" max="50" /></label>
+        </div>
+        <button id="btnRunBacktest" class="btn btn-primary">Run Chronological Backtest</button>
+      </div>
+      <div id="btMetricsGrid" class="kpi-grid"></div>
+      <div class="card"><div id="btEquityChart" class="chart-box"></div></div>
+      <div class="two-col">
+        <div class="card">
+          <h3>Walk-Forward Out-of-Sample Folds</h3>
+          <div class="table-wrap"><table id="btWfTable"></table></div>
+        </div>
+        <div class="card">
+          <h3>Monte Carlo & Cost Summary</h3>
+          <pre id="btMonteCarlo" class="code-box"></pre>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Executed Backtest Trades</h3>
+        <div class="table-wrap"><table id="btTradesTable"></table></div>
+      </div>
+    </section>
+
+    <!-- 7. PAPER PORTFOLIO -->
+    <section id="tab-portfolio" class="tab-panel">
+      <div class="card toolbar-row">
+        <h3>Paper Portfolio & Risk Controls</h3>
+        <button id="btnKillSwitch" class="btn btn-danger">Toggle Manual Kill Switch</button>
+      </div>
+      <div id="pfMetricsGrid" class="kpi-grid"></div>
+      <div class="two-col">
+        <div class="card">
+          <h3>Open Paper Positions</h3>
+          <div class="table-wrap"><table id="pfPositionsTable"></table></div>
+        </div>
+        <div class="card">
+          <h3>Recent Orders</h3>
+          <div class="table-wrap"><table id="pfOrdersTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. NEWS, MODEL & HEALTH -->
+    <section id="tab-health" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h3>Corporate Announcements & News</h3>
+          <div class="table-wrap"><table id="newsTable"></table></div>
+        </div>
+        <div class="card">
+          <h3>System Data Health, Broker Adapters & Audit Log</h3>
+          <pre id="dataHealthBox" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

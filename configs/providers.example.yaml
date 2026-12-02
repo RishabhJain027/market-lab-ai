@@ -1,0 +1,41 @@
+# Example provider settings (no secrets here; put tokens in .env)
+active_provider: "sample_replay"
+
+providers:
+  sample_replay:
+    enabled: true
+    feed_mode: "historical"
+    description: "Deterministic local NSE fixture/replay provider for research and offline verification"
+    is_execution_grade: false
+
+  yahoo_research:
+    enabled: true
+    feed_mode: "unofficial"
+    description: "Yahoo Finance research/fallback provider (non-execution-grade, delayed/unofficial)"
+    is_execution_grade: false
+    rate_limit_per_minute: 30
+
+  dhan:
+    enabled: false
+    feed_mode: "realtime"
+    is_execution_grade: true
+    base_url: "https://api.dhan.co/v2"
+    requires_paid_data_plan: true
+
+  kite:
+    enabled: false
+    feed_mode: "realtime"
+    is_execution_grade: true
+    base_url: "https://api.kite.trade"
+
+  upstox:
+    enabled: false
+    feed_mode: "realtime"
+    is_execution_grade: true
+    base_url: "https://api.upstox.com/v2"
+
+  fyers:
+    enabled: false
+    feed_mode: "realtime"
+    is_execution_grade: true
+    base_url: "https://api-t1.fyers.in/api/v3"
